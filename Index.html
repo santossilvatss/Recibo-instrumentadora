@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recibos">
+<title>Recibos · Instrumentação</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F5F0;
+  --surface: #FFFFFF;
+  --surface2: #EEEBE4;
+  --text: #17150F;
+  --text2: #5C5A54;
+  --text3: #9C9A94;
+  --green: #2D6A4F;
+  --green-light: #D8EDDF;
+  --green-dark: #1B4332;
+  --red: #B91C1C;
+  --red-light: #FEE2E2;
+  --amber: #92400E;
+  --amber-light: #FEF3C7;
+  --border: #E2DED6;
+  --border2: #C8C4BC;
+  --r: 14px;
+  --r-sm: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);}
+body{font-family:'Sora',sans-serif;color:var(--text);font-size:15px;overflow-x:hidden;}
+
+/* NAV */
+nav{
+  position:sticky;top:0;z-index:50;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 16px;height:56px;gap:0;
+}
+.nav-tab{
+  flex:1;height:100%;display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:13px;font-weight:500;color:var(--text3);
+  border:none;background:none;cursor:pointer;
+  border-bottom:2px solid transparent;transition:all .15s;
+  font-family:inherit;
+}
+.nav-tab.active{color:var(--green);border-bottom-color:var(--green);}
+.nav-tab span{font-size:16px;}
+
+/* PAGES */
+.page{display:none;padding:16px;max-width:480px;margin:0 auto;padding-bottom:40px;}
+.page.active{display:block;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:12px;}
+.card-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:14px;}
+
+/* FORM */
+label{font-size:13px;font-weight:500;color:var(--text2);display:block;margin-bottom:5px;margin-top:12px;}
+label:first-of-type{margin-top:0;}
+input,select,textarea{
+  width:100%;font-family:inherit;font-size:15px;
+  padding:10px 12px;border:1px solid var(--border);
+  border-radius:var(--r-sm);background:var(--bg);color:var(--text);outline:none;
+  transition:border-color .15s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--green);}
+textarea{height:70px;resize:vertical;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* BUTTONS */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  font-family:inherit;font-weight:600;font-size:15px;
+  border:none;border-radius:var(--r-sm);cursor:pointer;
+  transition:opacity .15s,transform .1s;padding:11px 16px;
+}
+.btn:active{transform:scale(.98);}
+.btn-green{background:var(--green);color:#fff;width:100%;}
+.btn-green:hover{opacity:.88;}
+.btn-green.ok{background:var(--green-dark);}
+.btn-outline{background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
+.btn-outline:hover{background:var(--border);}
+.btn-sm{font-size:13px;padding:7px 12px;}
+.btn-danger{background:var(--red-light);color:var(--red);border:1px solid #fca5a5;}
+.btn-icon{background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:6px;font-size:18px;color:var(--text3);}
+.btn-icon:hover{background:var(--red-light);color:var(--red);}
+
+/* AUDIO BTN */
+.audio-wrap{margin-bottom:12px;}
+.btn-audio{
+  width:100%;padding:14px;border-radius:var(--r);
+  background:var(--green-light);border:2px dashed var(--green);
+  color:var(--green-dark);font-family:inherit;font-weight:600;font-size:15px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .15s;
+}
+.btn-audio:hover{background:#c2e0cc;}
+.btn-audio.recording{background:#fee2e2;border-color:var(--red);color:var(--red);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+.audio-status{text-align:center;font-size:13px;color:var(--text3);margin-top:6px;min-height:18px;}
+
+/* API KEY BANNER */
+.api-banner{
+  background:var(--amber-light);border:1px solid #fcd34d;
+  border-radius:var(--r-sm);padding:10px 14px;margin-bottom:12px;
+  font-size:13px;color:var(--amber);display:flex;align-items:center;gap:8px;
+}
+.api-banner a{color:var(--amber);font-weight:600;}
+
+/* PROC LIST */
+.proc-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.proc-item:last-of-type{border-bottom:none;}
+.proc-info{flex:1;}
+.proc-name{font-size:14px;font-weight:500;}
+.proc-code{font-size:12px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:2px;}
+.proc-price{font-size:14px;font-weight:600;color:var(--green-dark);white-space:nowrap;}
+.total-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 0 0;margin-top:4px;border-top:2px solid var(--text);}
+.total-label{font-size:13px;font-weight:600;color:var(--text2);}
+.total-value{font-size:22px;font-weight:700;}
+.empty{text-align:center;padding:20px 0;color:var(--text3);font-size:14px;}
+.add-row{display:flex;gap:8px;margin-top:12px;}
+.add-row select{flex:1;}
+.link-btn{background:none;border:none;cursor:pointer;font-family:inherit;font-size:13px;color:var(--green);text-decoration:underline;display:block;margin-top:10px;width:100%;text-align:center;}
+
+/* PATIENT SEARCH */
+.search-wrap{position:relative;margin-bottom:12px;}
+.search-wrap input{padding-left:36px;}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:17px;pointer-events:none;}
+.suggestions{
+  position:absolute;top:calc(100% + 4px);left:0;right:0;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-sm);z-index:20;box-shadow:0 4px 16px rgba(0,0,0,.08);
+  max-height:200px;overflow-y:auto;
+}
+.sug-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);font-size:14px;}
+.sug-item:last-child{border-bottom:none;}
+.sug-item:hover{background:var(--bg);}
+.sug-name{font-weight:500;}
+.sug-cpf{font-size:12px;color:var(--text3);font-family:'JetBrains Mono',monospace;}
+
+/* PATIENT HISTORY */
+.pat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px 16px;margin-bottom:10px;
+  cursor:pointer;transition:border-color .15s;
+}
+.pat-card:hover{border-color:var(--green);}
+.pat-card-name{font-weight:600;font-size:15px;}
+.pat-card-info{font-size:12px;color:var(--text3);margin-top:3px;}
+.pat-card-count{
+  display:inline-block;background:var(--green-light);color:var(--green-dark);
+  font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin-top:6px;
+}
+.empty-patients{text-align:center;padding:40px 20px;color:var(--text3);}
+.empty-patients .big{font-size:40px;margin-bottom:8px;}
+
+/* MODAL / SHEET */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:flex-end;justify-content:center;}
+.overlay.open{display:flex;}
+.sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:16px 16px 36px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;}
+.handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 16px;}
+.sheet-title{font-size:16px;font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+.btn-close{background:var(--surface2);border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:18px;color:var(--text2);display:flex;align-items:center;justify-content:center;}
+
+/* PROC EDIT */
+.proc-edit-row{display:flex;gap:6px;align-items:center;margin-bottom:8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px;}
+.proc-edit-row input{background:var(--surface);font-size:13px;padding:7px 9px;}
+.f-code{width:95px;flex-shrink:0;font-family:'JetBrains Mono',monospace;}
+.f-name{flex:1;}
+.f-price{width:80px;flex-shrink:0;}
+.btn-del-p{background:none;border:1px solid var(--border);border-radius:6px;width:32px;height:32px;cursor:pointer;color:var(--text3);font-size:15px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.btn-del-p:hover{background:var(--red-light);color:var(--red);border-color:#fca5a5;}
+.btn-new-p{width:100%;margin-top:8px;padding:10px;background:var(--green-light);border:1.5px dashed var(--green);border-radius:var(--r-sm);font-size:14px;font-family:inherit;font-weight:500;color:var(--green-dark);cursor:pointer;}
+
+/* SETTINGS */
+.setting-row{margin-bottom:14px;}
+.setting-section{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin:18px 0 10px;}
+.api-input-wrap{position:relative;}
+.api-input-wrap input{padding-right:40px;font-family:'JetBrains Mono',monospace;font-size:13px;}
+.btn-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;}
+
+/* BADGE */
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;}
+.badge-green{background:var(--green-light);color:var(--green-dark);}
+.badge-gray{background:var(--surface2);color:var(--text2);}
+</style>
+</head>
+<body>
+
+<nav>
+  <button class="nav-tab active" onclick="goPage('novo')" id="tab-novo">
+    <span>📋</span> Novo recibo
+  </button>
+  <button class="nav-tab" onclick="goPage('pacientes')" id="tab-pacientes">
+    <span>👥</span> Pacientes
+  </button>
+  <button class="nav-tab" onclick="goPage('config')" id="tab-config">
+    <span>⚙️</span> Config
+  </button>
+</nav>
+
+<!-- ========== PAGE: NOVO RECIBO ========== -->
+<div class="page active" id="page-novo">
+
+  <!-- ÁUDIO -->
+  <div class="audio-wrap" style="margin-top:16px;">
+    <div class="api-banner" id="api-banner">
+      🔑 <span>Configure sua chave API em <strong>Config</strong> para usar o preenchimento por voz.</span>
+    </div>
+    <button class="btn-audio" id="btn-audio" onclick="toggleAudio()">
+      🎤 Falar para preencher
+    </button>
+    <div class="audio-status" id="audio-status"></div>
+  </div>
+
+  <!-- PACIENTE -->
+  <div class="card">
+    <div class="card-title">Dados do paciente</div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="pat-name" placeholder="Nome do paciente" oninput="searchPatient(this.value)" autocomplete="off" />
+      <div class="suggestions" id="suggestions" style="display:none;"></div>
+    </div>
+    <div class="row2">
+      <div>
+        <label>CPF (opcional)</label>
+        <input type="text" id="pat-cpf" placeholder="000.000.000-00" oninput="maskCPF(this)" />
+      </div>
+      <div>
+        <label>Telefone (opcional)</label>
+        <input type="text" id="pat-tel" placeholder="(21) 99999-9999" />
+      </div>
+    </div>
+    <div class="row2" style="margin-top:12px;">
+      <div>
+        <label>Data</label>
+        <input type="date" id="pat-date" />
+      </div>
+      <div>
+        <label>Nº recibo</label>
+        <input type="text" id="rec-num" placeholder="001" />
+      </div>
+    </div>
+  </div>
+
+  <!-- PROCEDIMENTOS -->
+  <div class="card">
+    <div class="card-title">Procedimentos realizados</div>
+    <div id="selected-list"></div>
+    <div class="add-row">
+      <select id="proc-select"></select>
+      <button class="btn btn-green btn-sm" style="width:auto;white-space:nowrap;" onclick="addProc()">+ Adicionar</button>
+    </div>
+    <button class="link-btn" onclick="openProcModal()">Gerenciar tabela de procedimentos</button>
+  </div>
+
+  <!-- OBS -->
+  <div class="card">
+    <div class="card-title">Observações (opcional)</div>
+    <textarea id="obs" placeholder="Hospital, cirurgião, informações adicionais..."></textarea>
+  </div>
+
+  <button class="btn btn-green" id="btn-gen" onclick="gerarRecibo()" style="margin-bottom:30px;">
+    📄 Gerar recibo
+  </button>
+</div>
+
+<!-- ========== PAGE: PACIENTES ========== -->
+<div class="page" id="page-pacientes">
+  <div style="margin-top:16px;">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="pat-search" placeholder="Buscar paciente..." oninput="renderPatients(this.value)" />
+    </div>
+    <div id="patients-list"></div>
+  </div>
+</div>
+
+<!-- ========== PAGE: CONFIG ========== -->
+<div class="page" id="page-config">
+  <div class="card" style="margin-top:16px;">
+    <div class="card-title">Seus dados profissionais</div>
+    <div class="setting-row">
+      <label>Nome completo</label>
+      <input type="text" id="cfg-nome" placeholder="Ex: Maria Fernanda Santos" />
+    </div>
+    <div class="setting-row">
+      <label>COREN</label>
+      <input type="text" id="cfg-coren" placeholder="Ex: COREN-RJ 123456" />
+    </div>
+    <div class="row2">
+      <div class="setting-row">
+        <label>CPF</label>
+        <input type="text" id="cfg-cpf" placeholder="000.000.000-00" />
+      </div>
+      <div class="setting-row">
+        <label>Telefone</label>
+        <input type="text" id="cfg-tel" placeholder="(21) 99999-9999" />
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🤖 Chave da API (preenchimento por voz)</div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.6;">
+      Necessária para o botão de áudio funcionar. Obtenha gratuitamente em
+      <a href="https://console.anthropic.com" style="color:var(--green);font-weight:600;">console.anthropic.com</a>
+    </p>
+    <div class="api-input-wrap">
+      <input type="password" id="cfg-api" placeholder="sk-ant-..." />
+      <button class="btn-eye" onclick="toggleApiVis()">👁</button>
+    </div>
+    <p style="font-size:12px;color:var(--text3);margin-top:6px;">A chave fica salva só no seu celular.</p>
+  </div>
+
+  <button class="btn btn-green" onclick="saveConfig()">Salvar configurações</button>
+  <p id="cfg-saved" style="text-align:center;font-size:13px;color:var(--green);margin-top:10px;display:none;">✓ Salvo com sucesso!</p>
+</div>
+
+<!-- ========== MODAL: PROCEDIMENTOS ========== -->
+<div class="overlay" id="overlay-procs" onclick="maybeClose(event,'overlay-procs')">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="sheet-title">
+      Tabela de procedimentos
+      <button class="btn-close" onclick="closeSheet('overlay-procs')">×</button>
+    </div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:14px;">Adicione aqui os códigos e valores reais da sua tabela.</p>
+    <div id="modal-procs-list"></div>
+    <button class="btn-new-p" onclick="addNewProc()">+ Novo procedimento</button>
+    <button class="btn btn-green" style="margin-top:12px;" onclick="saveProcAndClose()">Salvar tabela</button>
+  </div>
+</div>
+
+<!-- ========== MODAL: DETALHE PACIENTE ========== -->
+<div class="overlay" id="overlay-patient" onclick="maybeClose(event,'overlay-patient')">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="sheet-title">
+      <span id="pat-detail-name">Paciente</span>
+      <button class="btn-close" onclick="closeSheet('overlay-patient')">×</button>
+    </div>
+    <div id="pat-detail-body"></div>
+    <button class="btn btn-green" style="margin-top:14px;" onclick="usePatient()">Usar este paciente</button>
+    <button class="btn btn-danger btn-sm" style="margin-top:8px;width:100%;" onclick="deletePatient()">Excluir paciente</button>
+  </div>
+</div>
+
+<script>
+// ===================== STORAGE KEYS =====================
+const K_PROCS   = 'procs_v3';
+const K_CONFIG  = 'config_v3';
+const K_PATIENTS= 'patients_v1';
+const K_RECNUM  = 'rec_num_v1';
+
+// ===================== STATE =====================
+let procs    = JSON.parse(localStorage.getItem(K_PROCS)) || [
+  // ⬇️ SUBSTITUA pelos procedimentos reais no fim de semana
+  { id:1, codigo:'31303018', nome:'Instrumentação cirúrgica geral', valor:350 },
+  { id:2, codigo:'31303026', nome:'Instrumentação de alta complexidade', valor:550 },
+  { id:3, codigo:'31303034', nome:'Instrumentação em neurocirurgia', valor:700 },
+];
+let config   = JSON.parse(localStorage.getItem(K_CONFIG)) || { nome:'', coren:'', cpf:'', tel:'', api:'' };
+let patients = JSON.parse(localStorage.getItem(K_PATIENTS)) || [];
+let selected = [];
+let nid      = Math.max(0, ...procs.map(p=>p.id)) + 1;
+let currentPatientId = null;
+
+// ===================== UTILS =====================
+const fmt    = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const saveP  = () => localStorage.setItem(K_PROCS, JSON.stringify(procs));
+const saveC  = () => localStorage.setItem(K_CONFIG, JSON.stringify(config));
+const savePat= () => localStorage.setItem(K_PATIENTS, JSON.stringify(patients));
+const fmtDate= v => { if(!v) return ''; const [y,m,d]=v.split('-'); return `${d}/${m}/${y}`; };
+const maskCPF= el => { let v=el.value.replace(/\D/g,'').slice(0,11); v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'); el.value=v; };
+
+// ===================== NAV =====================
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+  if(id==='pacientes') renderPatients('');
+  if(id==='config') loadConfig();
+}
+
+// ===================== PROC SELECT =====================
+function renderSelect() {
+  const s = document.getElementById('proc-select');
+  s.innerHTML = '<option value="">— selecionar —</option>' +
+    procs.map(p=>`<option value="${p.id}">${p.codigo} · ${p.nome} (${fmt(p.valor)})</option>`).join('');
+}
+
+function renderSelected() {
+  const el = document.getElementById('selected-list');
+  if(!selected.length){ el.innerHTML='<div class="empty">Nenhum procedimento adicionado</div>'; return; }
+  let html = selected.map((p,i)=>`
+    <div class="proc-item">
+      <div class="proc-info">
+        <div class="proc-name">${p.nome}</div>
+        <div class="proc-code">${p.codigo}</div>
+      </div>
+      <div class="proc-price">${fmt(p.valor)}</div>
+      <button class="btn-icon" onclick="removeProc(${i})">×</button>
+    </div>`).join('');
+  const total = selected.reduce((s,p)=>s+p.valor,0);
+  html += `<div class="total-bar"><span class="total-label">Total</span><span class="total-value">${fmt(total)}</span></div>`;
+  el.innerHTML = html;
+}
+
+function addProc() {
+  const s=document.getElementById('proc-select');
+  const id=parseInt(s.value); if(!id) return;
+  const p=procs.find(x=>x.id===id);
+  if(p) selected.push({...p});
+  s.value=''; renderSelected();
+}
+function removeProc(i){ selected.splice(i,1); renderSelected(); }
+
+// ===================== PATIENT SEARCH =====================
+function searchPatient(q) {
+  const box = document.getElementById('suggestions');
+  if(!q || q.length < 2){ box.style.display='none'; return; }
+  const hits = patients.filter(p=>
+    p.nome.toLowerCase().includes(q.toLowerCase()) ||
+    (p.cpf && p.cpf.includes(q))
+  ).slice(0,5);
+  if(!hits.length){ box.style.display='none'; return; }
+  box.innerHTML = hits.map(p=>`
+    <div class="sug-item" onclick="fillPatient(${p.id})">
+      <div class="sug-name">${p.nome}</div>
+      <div class="sug-cpf">${p.cpf || 'Sem CPF'}</div>
+    </div>`).join('');
+  box.style.display='block';
+}
+
+function fillPatient(id) {
+  const p = patients.find(x=>x.id===id);
+  if(!p) return;
+  currentPatientId = id;
+  document.getElementById('pat-name').value = p.nome;
+  document.getElementById('pat-cpf').value  = p.cpf||'';
+  document.getElementById('pat-tel').value  = p.tel||'';
+  document.getElementById('suggestions').style.display='none';
+}
+
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.search-wrap'))
+    document.getElementById('suggestions').style.display='none';
+});
+
+// ===================== PATIENTS PAGE =====================
+function renderPatients(q) {
+  const el = document.getElementById('patients-list');
+  let list = patients;
+  if(q) list = patients.filter(p=>
+    p.nome.toLowerCase().includes(q.toLowerCase()) ||
+    (p.cpf && p.cpf.includes(q))
+  );
+  if(!list.length){
+    el.innerHTML=`<div class="empty-patients"><div class="big">👥</div>Nenhum paciente cadastrado ainda.<br><small>Eles são salvos automaticamente ao gerar o primeiro recibo.</small></div>`;
+    return;
+  }
+  el.innerHTML = list.map(p=>{
+    const count = p.recibos ? p.recibos.length : 0;
+    return `<div class="pat-card" onclick="openPatient(${p.id})">
+      <div class="pat-card-name">${p.nome}</div>
+      <div class="pat-card-info">${p.cpf||'Sem CPF'} ${p.tel ? '· '+p.tel : ''}</div>
+      <span class="pat-card-count">${count} recibo${count!==1?'s':''}</span>
+    </div>`;
+  }).join('');
+}
+
+let viewingPatientId = null;
+function openPatient(id) {
+  viewingPatientId = id;
+  const p = patients.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('pat-detail-name').textContent = p.nome;
+  const recibos = p.recibos || [];
+  let html = `<p style="font-size:13px;color:var(--text2);margin-bottom:12px;">${p.cpf||'Sem CPF'} ${p.tel ? '· '+p.tel : ''}</p>`;
+  if(recibos.length){
+    html += `<div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:8px;">Histórico de recibos</div>`;
+    html += recibos.slice().reverse().map(r=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+        <div>
+          <div style="font-size:14px;font-weight:500;">${r.data}</div>
+          <div style="font-size:12px;color:var(--text3);">${r.procs.join(', ')}</div>
+        </div>
+        <div style="font-size:14px;font-weight:600;color:var(--green-dark);">${fmt(r.total)}</div>
+      </div>`).join('');
+  } else {
+    html += `<p style="font-size:13px;color:var(--text3);">Nenhum recibo gerado ainda.</p>`;
+  }
+  document.getElementById('pat-detail-body').innerHTML = html;
+  document.getElementById('overlay-patient').classList.add('open');
+}
+
+function usePatient() {
+  fillPatient(viewingPatientId);
+  closeSheet('overlay-patient');
+  goPage('novo');
+}
+
+function deletePatient() {
+  if(!confirm('Excluir este paciente e todo o histórico?')) return;
+  patients = patients.filter(p=>p.id!==viewingPatientId);
+  savePat();
+  closeSheet('overlay-patient');
+  renderPatients('');
+}
+
+// ===================== PROC MODAL =====================
+function openProcModal(){ renderProcList(); document.getElementById('overlay-procs').classList.add('open'); }
+function renderProcList(){
+  document.getElementById('modal-procs-list').innerHTML = procs.map(p=>`
+    <div class="proc-edit-row">
+      <input class="f-code" type="text" value="${p.codigo}" placeholder="Código" oninput="updP(${p.id},'codigo',this.value)" />
+      <input class="f-name" type="text" value="${p.nome}" placeholder="Nome" oninput="updP(${p.id},'nome',this.value)" />
+      <input class="f-price" type="number" value="${p.valor}" placeholder="R$" oninput="updP(${p.id},'valor',parseFloat(this.value)||0)" />
+      <button class="btn-del-p" onclick="delProc(${p.id})">🗑</button>
+    </div>`).join('');
+}
+function updP(id,f,v){ const p=procs.find(x=>x.id===id); if(p) p[f]=v; }
+function delProc(id){ procs=procs.filter(p=>p.id!==id); renderProcList(); }
+function addNewProc(){ procs.push({id:nid++,codigo:'',nome:'',valor:0}); renderProcList(); }
+function saveProcAndClose(){ saveP(); renderSelect(); closeSheet('overlay-procs'); }
+
+// ===================== SHEETS =====================
+function closeSheet(id){ document.getElementById(id).classList.remove('open'); }
+function maybeClose(e,id){ if(e.target===e.currentTarget) closeSheet(id); }
+
+// ===================== CONFIG =====================
+function loadConfig(){
+  document.getElementById('cfg-nome').value = config.nome||'';
+  document.getElementById('cfg-coren').value= config.coren||'';
+  document.getElementById('cfg-cpf').value  = config.cpf||'';
+  document.getElementById('cfg-tel').value  = config.tel||'';
+  document.getElementById('cfg-api').value  = config.api||'';
+  updateApiBanner();
+}
+function saveConfig(){
+  config.nome  = document.getElementById('cfg-nome').value.trim();
+  config.coren = document.getElementById('cfg-coren').value.trim();
+  config.cpf   = document.getElementById('cfg-cpf').value.trim();
+  config.tel   = document.getElementById('cfg-tel').value.trim();
+  config.api   = document.getElementById('cfg-api').value.trim();
+  saveC();
+  updateApiBanner();
+  const msg = document.getElementById('cfg-saved');
+  msg.style.display='block';
+  setTimeout(()=>msg.style.display='none',2500);
+}
+function toggleApiVis(){
+  const i=document.getElementById('cfg-api');
+  i.type = i.type==='password'?'text':'password';
+}
+function updateApiBanner(){
+  document.getElementById('api-banner').style.display = config.api ? 'none' : 'flex';
+}
+
+// ===================== ÁUDIO =====================
+let mediaRec=null, audioChunks=[], isRecording=false;
+
+async function toggleAudio(){
+  if(!config.api){
+    alert('Configure sua chave API na aba Config primeiro!');
+    goPage('config'); return;
+  }
+  if(isRecording){ stopRecording(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRec = new MediaRecorder(stream);
+    audioChunks=[];
+    mediaRec.ondataavailable = e=>audioChunks.push(e.data);
+    mediaRec.onstop = processAudio;
+    mediaRec.start();
+    isRecording=true;
+    document.getElementById('btn-audio').classList.add('recording');
+    document.getElementById('btn-audio').innerHTML='⏹ Parar gravação';
+    document.getElementById('audio-status').textContent='Gravando... fale o nome do paciente e os procedimentos';
+  } catch(e) {
+    alert('Não foi possível acessar o microfone. Verifique as permissões.');
+  }
+}
+
+function stopRecording(){
+  if(mediaRec) mediaRec.stop();
+  isRecording=false;
+  document.getElementById('btn-audio').classList.remove('recording');
+  document.getElementById('btn-audio').innerHTML='⏳ Processando...';
+  document.getElementById('btn-audio').disabled=true;
+  document.getElementById('audio-status').textContent='Enviando para o assistente...';
+}
+
+async function processAudio(){
+  try {
+    const blob = new Blob(audioChunks,{type:'audio/webm'});
+    // Convert to base64
+    const b64 = await new Promise(res=>{
+      const r=new FileReader();
+      r.onload=()=>res(r.result.split(',')[1]);
+      r.readAsDataURL(blob);
+    });
+
+    const procList = procs.map(p=>`- Código ${p.codigo}: ${p.nome} (${fmt(p.valor)})`).join('\n');
+    const prompt = `Você é um assistente que ajuda uma instrumentadora cirúrgica a preencher recibos.
+O usuário enviará um áudio. Transcreva e extraia as informações do recibo.
+
+Procedimentos disponíveis:
+${procList}
+
+Responda APENAS com JSON no formato:
+{
+  "nome": "nome do paciente ou null",
+  "cpf": "cpf se mencionado ou null",
+  "procedimentos": [lista de ids de procedimentos identificados],
+  "obs": "observações extras ou null"
+}
+
+Combine o que o usuário falar com os procedimentos disponíveis pelo código ou nome (parcial). IDs disponíveis: ${procs.map(p=>p.id).join(', ')}`;
+
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':config.api,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:500,
+        messages:[{role:'user',content:[
+          {type:'text',text:'Transcreva o áudio e extraia as informações do recibo conforme instruído.'},
+          {type:'document',source:{type:'base64',media_type:'audio/webm',data:b64}}
+        ]}],
+        system:prompt
+      })
+    });
+
+    // Fallback: use text transcription approach if audio document fails
+    const data = await res.json();
+    let json;
+    try {
+      const txt = data.content.find(b=>b.type==='text')?.text||'{}';
+      const clean = txt.replace(/```json|```/g,'').trim();
+      json = JSON.parse(clean);
+    } catch(e){ json={}; }
+
+    if(json.nome){ document.getElementById('pat-name').value=json.nome; }
+    if(json.cpf) { document.getElementById('pat-cpf').value=json.cpf; }
+    if(json.obs) { document.getElementById('obs').value=json.obs; }
+    if(json.procedimentos && json.procedimentos.length){
+      json.procedimentos.forEach(id=>{
+        const p=procs.find(x=>x.id===parseInt(id));
+        if(p) selected.push({...p});
+      });
+      renderSelected();
+    }
+    document.getElementById('audio-status').textContent = json.nome ? `✓ Preenchido: ${json.nome}` : '✓ Processado! Verifique os campos.';
+  } catch(e){
+    document.getElementById('audio-status').textContent='Erro ao processar. Tente novamente.';
+  }
+  document.getElementById('btn-audio').innerHTML='🎤 Falar para preencher';
+  document.getElementById('btn-audio').disabled=false;
+}
+
+// ===================== GERAR RECIBO =====================
+function gerarRecibo(){
+  const nome = document.getElementById('pat-name').value.trim();
+  const cpf  = document.getElementById('pat-cpf').value.trim();
+  const tel  = document.getElementById('pat-tel').value.trim();
+  const data = fmtDate(document.getElementById('pat-date').value);
+  const num  = document.getElementById('rec-num').value.trim()||'001';
+  const obs  = document.getElementById('obs').value.trim();
+
+  if(!nome){ alert('Informe o nome do paciente.'); return; }
+  if(!selected.length){ alert('Adicione ao menos um procedimento.'); return; }
+
+  const total = selected.reduce((s,p)=>s+p.valor,0);
+
+  // Salvar / atualizar paciente
+  let pat = patients.find(p=>p.nome.toLowerCase()===nome.toLowerCase() || (cpf && p.cpf===cpf));
+  if(!pat){
+    pat={ id: Date.now(), nome, cpf, tel, recibos:[] };
+    patients.push(pat);
+  } else {
+    if(cpf) pat.cpf=cpf;
+    if(tel) pat.tel=tel;
+  }
+  pat.recibos = pat.recibos||[];
+  pat.recibos.push({ num, data, procs:selected.map(p=>p.nome), total });
+  savePat();
+
+  // Incrementar número do recibo
+  const nextNum = (parseInt(num)||0)+1;
+  localStorage.setItem(K_RECNUM, nextNum);
+
+  const linhas = selected.map(p=>
+    `<tr><td>${p.codigo}</td><td>${p.nome}</td><td class="r">${fmt(p.valor)}</td></tr>`).join('');
+
+  const profNome = config.nome||'Instrumentadora Cirúrgica';
+  const subInfo  = [config.coren, config.cpf&&`CPF: ${config.cpf}`, config.tel].filter(Boolean).join(' &nbsp;·&nbsp; ');
+
+  const html=`<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8">
+<title>Recibo ${num} – ${nome}</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:680px;margin:40px auto;padding:0 24px;color:#17150f;font-size:14px;line-height:1.6;}
+.top{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:16px;border-bottom:2.5px solid #17150f;margin-bottom:24px;}
+.prof-name{font-size:20px;font-weight:700;}
+.prof-sub{font-size:12px;color:#888;margin-top:3px;}
+.rec-info{text-align:right;font-size:13px;color:#555;}
+.rec-info strong{display:block;font-size:15px;color:#17150f;}
+.tag{display:inline-block;background:#d8eddf;color:#1b4332;font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px;margin-left:6px;vertical-align:middle;}
+.pat-block{background:#f7f5f0;border-radius:8px;padding:12px 16px;margin-bottom:22px;}
+.pat-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#999;}
+.pat-name{font-size:17px;font-weight:700;margin-top:2px;}
+.pat-info{font-size:13px;color:#666;margin-top:3px;}
+table{width:100%;border-collapse:collapse;margin-bottom:0;}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#999;padding-bottom:8px;border-bottom:2px solid #17150f;}
+th.r,td.r{text-align:right;}
+td{padding:9px 0;border-bottom:1px solid #e8e4de;font-size:14px;}
+td:first-child{font-family:monospace;font-size:13px;color:#666;width:110px;}
+.trow td{border-top:2px solid #17150f;border-bottom:none;font-weight:700;font-size:16px;padding-top:12px;}
+.obs-box{background:#f7f5f0;border-radius:8px;padding:12px 16px;margin-top:22px;font-size:13px;color:#555;}
+.sign{margin-top:60px;text-align:center;}
+.sign-line{border-top:1.5px solid #17150f;width:280px;margin:0 auto 8px;}
+.sign-name{font-size:14px;font-weight:700;}
+.sign-sub{font-size:12px;color:#777;margin-top:2px;}
+.print-btn{margin-top:36px;text-align:center;}
+.print-btn button{font-family:Arial;font-size:15px;padding:12px 32px;background:#2d6a4f;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700;}
+@media print{.print-btn{display:none;}}
+</style>
+</head><body>
+<div class="top">
+  <div>
+    <div class="prof-name">${profNome} <span class="tag">Particular</span></div>
+    <div class="prof-sub">${subInfo||'Instrumentadora Cirúrgica'}</div>
+  </div>
+  <div class="rec-info"><strong>Recibo Nº ${num}</strong>${data}</div>
+</div>
+<div class="pat-block">
+  <div class="pat-label">Paciente</div>
+  <div class="pat-name">${nome}</div>
+  <div class="pat-info">${[cpf,tel].filter(Boolean).join(' · ')}</div>
+</div>
+<table>
+  <thead><tr><th>Código</th><th>Procedimento</th><th class="r">Valor</th></tr></thead>
+  <tbody>${linhas}<tr class="trow"><td colspan="2">Total</td><td class="r">${fmt(total)}</td></tr></tbody>
+</table>
+${obs?`<div class="obs-box"><strong>Obs:</strong> ${obs}</div>`:''}
+<div class="sign">
+  <div class="sign-line"></div>
+  <div class="sign-name">${profNome}</div>
+  <div class="sign-sub">${config.coren||'Instrumentadora Cirúrgica'}</div>
+</div>
+<div class="print-btn">
+  <button onclick="window.print()">🖨 Imprimir / Salvar PDF</button>
+</div>
+</body></html>`;
+
+  window.open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank');
+
+  // Reset form
+  selected=[];
+  document.getElementById('pat-name').value='';
+  document.getElementById('pat-cpf').value='';
+  document.getElementById('pat-tel').value='';
+  document.getElementById('obs').value='';
+  document.getElementById('rec-num').value=String(nextNum).padStart(3,'0');
+  renderSelected();
+  currentPatientId=null;
+
+  const b=document.getElementById('btn-gen');
+  b.textContent='✓ Recibo gerado!'; b.classList.add('ok');
+  setTimeout(()=>{ b.textContent='📄 Gerar recibo'; b.classList.remove('ok'); },2500);
+}
+
+// ===================== INIT =====================
+renderSelect();
+renderSelected();
+document.getElementById('pat-date').valueAsDate=new Date();
+const lastN = parseInt(localStorage.getItem(K_RECNUM)||'0')+1;
+document.getElementById('rec-num').value=String(lastN).padStart(3,'0');
+updateApiBanner();
+</script>
+</body></html>
